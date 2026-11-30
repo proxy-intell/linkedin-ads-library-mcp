@@ -1,5 +1,23 @@
 # Changelog
 
+v1.2.0 · Nov 30 · LinkedIn
+
+## Nine playbooks, and date filters that just work
+
+Playbooks now cover the whole job, from the first search to the brief you hand off.
+
+### new
+- **Six more playbooks:** ad scripts, market go/no-go, ad audits for a pitch, swipe files, landing page teardowns and creative briefs with a contact sheet. Nine in all, in your client's prompt menu or via `get_playbook`. Common names like "audit" or "swipe file" find the right one.
+
+### fixed
+- **Date filters work on their own:** LinkedIn's library needs both dates, inside the past year. A lone `start_date` or `end_date`, or one older than a year, is now filled in and clamped, and the result says which range ran.
+- **No skipped ads at the limit:** when a search collects more ads than `limit`, it no longer hands back a token that jumps past the extras. The result says a higher limit returns them.
+- **Tool descriptions say what each tool returns:** no more "you MUST" orders to your AI.
+
+Upgrade: `git pull`, then restart your MCP client.
+
+Also self-hosted: [Facebook](https://github.com/proxy-intell/facebook-ads-library-mcp), [Google](https://github.com/proxy-intell/google-ads-library-mcp), [TikTok](https://github.com/proxy-intell/tiktok-ads-library-mcp). Or all four in one connection, no keys: [Proxy](https://useproxy.dev/me/selfhost-linkedin?utm_source=github&utm_medium=release&utm_campaign=linkedin-ads-library-mcp).
+
 v1.1.0 · Nov 20 · LinkedIn
 
 ## What's new since last week, and playbooks

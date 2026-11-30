@@ -12,7 +12,7 @@ This is a Model Context Protocol (MCP) server for the LinkedIn Ad Library.
 
 With this you can search LinkedIn's public ad library for any company or brand, see what they're currently running and analyze their advertising. You can analyze ad images/text, analyze video ads with comprehensive insights, compare companies' strategies, track what competitors launched since last week, and get insights into what's working in their campaigns.
 
-**New in v1.1:** "what changed since last fetch" on every company search, three built-in research playbooks, images the model can actually see, and video analysis on current Gemini models. See the [changelog](CHANGELOG.md).
+**New in v1.2:** nine built-in research playbooks (six new: scripts, market go/no-go, ad audits, swipe files, landing pages, creative briefs), date filters that fill themselves in, and no skipped ads when a search hits its limit. See the [changelog](CHANGELOG.md).
 
 Here's an example of what you can do when it's connected to Claude.
 
@@ -41,7 +41,7 @@ Prefer to run it yourself? The full self-host setup is documented below.
 | Cost | Free for 20 credits a day; paid plans for more | ScrapeCreators credits (about $1.88 per 1,000 calls) plus Gemini usage for video |
 | API keys | None, sign in with OAuth | ScrapeCreators, plus Gemini for video |
 | What changed since last fetch | ✅ | ✅ |
-| Research playbooks (teardowns, prospect lists, weekly watch) | ✅ | ✅ |
+| Research playbooks (scripts, teardowns, audits, prospect lists, weekly watch, briefs) | ✅ | ✅ |
 | Competitor discovery and competitive brief | ✅ | ❌ |
 | Inline ad carousel | ✅ | ❌ |
 | ChatGPT and claude.ai | ✅ (ChatGPT app and Claude connector) | ❌ (they need a public OAuth server) |
@@ -77,7 +77,7 @@ Pull Snowflake's and Databricks' LinkedIn ads. I'll ask again next week: tell me
 
 ### Playbooks
 
-Your MCP client's prompt menu now lists three playbooks: `competitor_teardown`, `who_is_advertising` and `competitor_watch`. Or just ask, and the model loads the right one with `get_playbook`:
+Your MCP client's prompt menu lists nine playbooks: `script_writing`, `competitor_teardown`, `validate`, `who_is_advertising`, `ad_audit`, `creative_refs`, `landing_teardown`, `competitor_watch` and `contact_sheet`. Or just ask, and the model loads the right one with `get_playbook`:
 
 ```plaintext
 Which of these 10 SaaS companies run LinkedIn ads, and what would I open a sales email with for each?
@@ -246,7 +246,7 @@ Tips:
 
 - Search by `company_id` for exact advertiser matching; fall back to `company` name if you don't have it
 - Use `keyword` to research a topic or category rather than a single advertiser
-- Narrow with `countries` and `start_date`/`end_date` when an advertiser runs a lot of ads
+- Narrow with `countries` and `start_date`/`end_date` when an advertiser runs a lot of ads (the library covers the past year; a missing date is filled in)
 
 ### Available MCP Tools
 
@@ -258,7 +258,7 @@ This MCP server provides tools for interacting with LinkedIn Ad Library objects:
 | `get_linkedin_ad_details`  | Gets full detail for a specific ad — targeting, per-country impressions, creative and destination   |
 | `analyze_ad_image`         | Returns the ad image to the model for visual analysis                                               |
 | `analyze_ad_video`         | Analyzes an ad video with Gemini (set `GEMINI_MODEL` to change the model)                           |
-| `get_playbook`             | **NEW** - Step-by-step method for a research job (also served as prompts)                           |
+| `get_playbook`             | Step-by-step method for one of nine research jobs (also served as prompts)                          |
 | `get_cache_stats`          | Gets statistics about cached media (images and videos) and storage usage                            |
 | `search_cached_media`      | Searches previously analyzed media by brand, colors, people, or media type                          |
 | `cleanup_media_cache`      | Cleans up old cached media files to free disk space                                                 |

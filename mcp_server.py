@@ -16,6 +16,7 @@ from src import ad_history
 from src.playbooks import PLAYBOOKS, TRIGGERS
 from mcp.server.fastmcp import Image
 from typing import Dict, Any, List, Optional
+from datetime import datetime, timedelta, timezone
 import json
 import requests
 import os
@@ -25,20 +26,24 @@ INSTRUCTIONS = """
 This server provides access to LinkedIn's Ad Library data through the ScrapeCreators API.
 It allows you to search for advertisers and retrieve the ads they are running on LinkedIn.
 
-Workflow:
-1. Use search_linkedin_ads with a company name, keyword, or LinkedIn company ID.
-   Filters for countries and a date range are supported.
-2. Use get_linkedin_ad_details with the id from a search result for full targeting
-   (language, location, audience) and per-country impression data
-3. Use analyze_ad_image/analyze_ad_video for comprehensive media analysis
+Tools:
+- search_linkedin_ads takes a company name, keyword or LinkedIn company ID, with country and
+  date-range filters (the library covers the past year, through yesterday).
+- get_linkedin_ad_details takes an id from a search result and returns full targeting
+  (language, location, audience) and per-country impression data.
+- analyze_ad_image and analyze_ad_video take the image_urls and video_url an ad carries.
 
 Re-running search_linkedin_ads for the same company 24h+ later reports which ads are new and
-how many dropped out since the last fetch. For a research job (competitor teardown, prospect
-lists, weekly competitor tracking) call get_playbook first and follow it.
+how many dropped out since the last fetch.
+
+Playbooks: get_playbook returns a written method for these jobs: script writing, competitor
+teardowns, market validation, prospect lists, ad audits, swipe files, landing page teardowns,
+weekly competitor tracking and creative briefs.
 
 LinkedIn ads carry B2B-specific signal the other ad libraries don't: the targeting
-block describes the audience the advertiser selected, and posterTitle/promotedBy
-reveal whether an ad runs from a company page or an employee's personal profile.
+block describes the audience the advertiser selected, and poster (when it differs from
+advertiser) and promotedBy show whether an ad runs from a company page or an employee's
+personal profile.
 """
 
 
@@ -111,7 +116,7 @@ AD_LIBRARY_URL = "https://www.linkedin.com/ad-library/home"
 
 
 @mcp.tool(
-  description="Search LinkedIn's Ad Library for the ads a company is running. Search by company name, by keyword across ad copy, or by LinkedIn company ID (most precise). Supports country and date-range filters. Returns headline, description, CTA, destination URL, targeting, impressions and media URLs. Company searches also return a changes block: ads launched in the last 7 days and, when the same company was fetched with the same filters 24h+ ago, which ads are new since then and how many dropped out. For complete analysis of visual elements, colors, design, or creative content, you MUST also use analyze_ad_image or analyze_ad_video on the media returned by each ad.",
+  description="Search LinkedIn's Ad Library for the ads a company is running. Search by company name, by keyword across ad copy, or by LinkedIn company ID (most precise). Supports country and date-range filters. Returns headline, description, CTA, destination URL, targeting, impressions and media URLs. Company searches also return a changes block: ads launched in the last 7 days and, when the same company was fetched with the same filters 24h+ ago, which ads are new since then and how many dropped out. Each ad's image_urls and video_url go to analyze_ad_image and analyze_ad_video.",
   annotations={
     "title": "Search LinkedIn Ads",
     "readOnlyHint": True,
@@ -164,6 +169,27 @@ def search_linkedin_ads(
             "error": "Missing search criteria"
         }
 
+    # Upstream 400s unless BOTH dates are set and inside [today-365d, yesterday]. Models usually
+    # send only start_date, so fill and clamp instead of failing. The history key keeps the dates as
+    # passed: a filled-in "yesterday" would start a new baseline every day.
+    date_note = ""
+    s, e = start_date, end_date
+    if start_date or end_date:
+        today = datetime.now(timezone.utc).date()
+        lo, hi = (today - timedelta(days=365)).isoformat(), (today - timedelta(days=1)).isoformat()
+        s, e = max(start_date or lo, lo), min(end_date or hi, hi)
+        if s > e:
+            return {
+                "success": False,
+                "message": f"LinkedIn's library only covers {lo} to {hi}. Pick dates inside that range.",
+                "ads": [],
+                "pagination_token": None,
+                "is_last_page": True,
+                "error": "Date range outside the library"
+            }
+        if (s, e) != (start_date, end_date):
+            date_note = f" Date range used: {s} to {e} (LinkedIn's library only covers the past year, through yesterday)."
+
     try:
         # Get API key first
         get_scrapecreators_api_key()
@@ -173,8 +199,8 @@ def search_linkedin_ads(
             keyword=keyword,
             company_id=company_id,
             countries=countries,
-            start_date=start_date,
-            end_date=end_date,
+            start_date=s,
+            end_date=e,
             limit=limit or 50,
             pagination_token=pagination_token
         )
@@ -192,6 +218,7 @@ def search_linkedin_ads(
                 "message": (
                     f"No ads found for '{criterion}' in the LinkedIn Ad Library. "
                     "Try the exact company name as it appears on their LinkedIn page, or search by company_id."
+                    + date_note
                 ),
                 "ads": [],
                 "pagination_token": None,
@@ -200,9 +227,12 @@ def search_linkedin_ads(
                 "error": None
             }
 
+        more = ""
+        if not result.get('is_last_page') and not result.get('pagination_token'):
+            more = f" More ads exist past the limit of {limit or 50}: a higher limit returns them."
         return {
             "success": True,
-            "message": f"Successfully retrieved {len(ads)} LinkedIn ads for '{criterion}'.",
+            "message": f"Successfully retrieved {len(ads)} LinkedIn ads for '{criterion}'.{date_note}{more}",
             "ads": ads,
             "pagination_token": result.get('pagination_token'),
             "is_last_page": result.get('is_last_page', False),
@@ -234,7 +264,7 @@ def search_linkedin_ads(
 
 
 @mcp.tool(
-  description="Get detailed information about a specific LinkedIn ad including full targeting (language, location, audience), per-country impression breakdown, creative and destination URL. Use this with an ad id from search_linkedin_ads, or a linkedin.com/ad-library/detail/ URL. Essential for understanding who an advertiser is targeting and extracting media URLs for visual analysis.",
+  description="Get detailed information about a specific LinkedIn ad including full targeting (language, location, audience), per-country impression breakdown, creative and destination URL. Takes an ad id from search_linkedin_ads, or a linkedin.com/ad-library/detail/ URL. Its image_urls and video_url go to analyze_ad_image and analyze_ad_video.",
   annotations={
     "title": "Get LinkedIn Ad Details",
     "readOnlyHint": True,
@@ -320,7 +350,7 @@ def get_linkedin_ad_details(ad_id: str) -> Dict[str, Any]:
 
 
 @mcp.tool(
-  description="Analyze a LinkedIn ad image (single image creatives, carousel cards, document/thumbnail covers): returns the image itself so you can see it, plus a checklist (text, offer, people, brand elements, composition, B2B signals). Pass one image URL from search_linkedin_ads or get_linkedin_ad_details. Downloads are cached locally.",
+  description="Analyze a LinkedIn ad image (single image creatives, carousel cards, document/thumbnail covers): returns the image itself so you can see it, plus a checklist (text, offer, people, brand elements, composition, B2B signals). Takes one image URL from search_linkedin_ads or get_linkedin_ad_details. Downloads are cached locally.",
   annotations={
     "title": "Analyze Ad Image Content",
     "readOnlyHint": True,
@@ -378,7 +408,7 @@ def analyze_ad_image(media_url: str, brand_name: Optional[str] = None, ad_id: Op
 
 
 @mcp.tool(
-  description="REQUIRED for checking media cache status and storage usage. Use this tool when users ask about cache statistics, storage space used by cached media (images and videos), or how many files have been analyzed and cached. Essential for cache management and monitoring.",
+  description="Returns media cache statistics: cached images and videos, storage used, and how many files have a cached analysis.",
   annotations={
     "title": "Get Media Cache Statistics",
     "readOnlyHint": True,
@@ -425,7 +455,7 @@ def get_cache_stats() -> Dict[str, Any]:
 
 
 @mcp.tool(
-  description="REQUIRED for finding previously analyzed ad media (images and videos) in cache. Use this tool when users want to search for cached media by brand name, find media with people, search by colors, or filter by media type. Essential for retrieving past analysis results without re-downloading media.",
+  description="Searches previously analyzed ad media (images and videos) in the local cache by brand name, people present, dominant color or media type. Returns the stored analysis without re-downloading the media.",
   annotations={
     "title": "Search Cached Media",
     "readOnlyHint": True,
@@ -511,7 +541,7 @@ def search_cached_media(
 
 
 @mcp.tool(
-  description="REQUIRED for cleaning up old cached media files (images and videos) and freeing disk space. Use this tool when users want to remove old cached media, clean up storage space, or when cache becomes too large. Essential for cache maintenance and storage management.",
+  description="Deletes cached media files (images and videos) older than max_age_days, with their cache entries, to free disk space. Returns what was removed and what remains.",
   annotations={
     "title": "Cleanup Media Cache",
     "readOnlyHint": False,
@@ -652,7 +682,7 @@ Provide detailed, factual observations that would help understand the video's ma
 
 
 @mcp.tool(
-  description="REQUIRED for analyzing video ads from LinkedIn. Downloads and analyzes ad videos using Gemini's video understanding to extract the hook, scene-by-scene storytelling, on-screen text, voiceover, sound-off readability and B2B offer positioning. Pass ad_id alongside media_url so results cache per ad rather than per (expiring) CDN URL. Uses intelligent caching for efficiency.",
+  description="Analyzes a LinkedIn video ad with Gemini's video understanding: the hook, scene-by-scene storytelling, on-screen text, voiceover, sound-off readability and B2B offer positioning. With ad_id, results cache per ad rather than per (expiring) CDN URL.",
   annotations={
     "title": "Analyze Ad Video Content",
     "readOnlyHint": True,
@@ -828,8 +858,21 @@ def analyze_ad_video(media_url: str, ad_id: Optional[str] = None, brand_name: Op
                 pass
 
 
+PLAYBOOK_ALIASES = {
+    "script": "script_writing", "scripts": "script_writing", "ad_scripts": "script_writing", "video_scripts": "script_writing",
+    "teardown": "competitor_teardown", "competitor_analysis": "competitor_teardown", "competitors": "competitor_teardown",
+    "validation": "validate", "go_no_go": "validate", "saturation": "validate", "market_validation": "validate",
+    "prospects": "who_is_advertising", "prospecting": "who_is_advertising", "who_advertises": "who_is_advertising",
+    "audit": "ad_audit", "pitch": "ad_audit", "brand_audit": "ad_audit",
+    "inspiration": "creative_refs", "swipe_file": "creative_refs", "references": "creative_refs", "statics": "creative_refs",
+    "landing_pages": "landing_teardown", "funnels": "landing_teardown", "landing": "landing_teardown",
+    "watch": "competitor_watch", "monitor": "competitor_watch", "tracking": "competitor_watch", "competitor_tracking": "competitor_watch",
+    "brief": "contact_sheet", "creative_brief": "contact_sheet", "design_brief": "contact_sheet", "mood_board": "contact_sheet", "contactsheet": "contact_sheet",
+}
+
+
 @mcp.tool(
-  description="Load a playbook: the step-by-step method for an ad research job (which tool calls, what to look for, output format). Call it BEFORE starting when the request matches a job, then follow it. Jobs:\n" + "\n".join(f"- {job}: {trigger}" for job, trigger in TRIGGERS.items()),
+  description="Returns a written method for one ad research job: the tool calls it uses, what to look for, and an output format. Optional reference; the same text is published as MCP prompts. Jobs:\n" + "\n".join(f"- {job}: {trigger}" for job, trigger in TRIGGERS.items()),
   annotations={
     "title": "Get Analysis Playbook",
     "readOnlyHint": True,
@@ -837,8 +880,9 @@ def analyze_ad_video(media_url: str, ad_id: Optional[str] = None, brand_name: Op
   }
 )
 def get_playbook(job: str) -> str:
-    """Return the playbook text for a job: competitor_teardown, who_is_advertising, competitor_watch."""
+    """Return the playbook text for a job (or a common alias of one)."""
     key = job.strip().lower().replace(" ", "_").replace("-", "_")
+    key = PLAYBOOK_ALIASES.get(key, key)
     if key not in PLAYBOOKS:
         return f"Unknown job '{job}'. Valid jobs: {', '.join(PLAYBOOKS)}."
     return PLAYBOOKS[key]

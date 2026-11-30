@@ -247,6 +247,7 @@ def search_ads(
     if len(ads) > limit:
         ads = ads[:limit]
         is_last_page = False
+        pagination_token = None  # it points past the trimmed ads: a higher limit gets them
 
     criterion = company or company_id or keyword
     logger.info(f"Retrieved {len(ads)} LinkedIn ads for '{criterion}' across {pages} page(s)")
