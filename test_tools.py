@@ -3,6 +3,7 @@ import asyncio
 import base64
 import json
 import os
+import re
 import tempfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -50,6 +51,9 @@ def fake_get(url, headers=None, params=None, timeout=None):
     if "ads/search" in url:
         if params.get("company") == "Broken":
             return Resp(400, {"success": False})
+        if params.get("company") == "Big":
+            ads = [dict(AD, id=str(i)) for i in range(3)]
+            return Resp(200, {"success": True, "ads": ads, "paginationToken": "p9", "isLastPage": False})
         if params.get("paginationToken") == "p2":
             return Resp(503)  # second page fails twice: keep page one
         first = sum("ads/search" in u for u, _ in calls) == 1
@@ -64,10 +68,22 @@ async def main():
     async with connect(mcp_server.mcp._mcp_server) as c:
         tools = {t.name for t in (await c.list_tools()).tools}
         assert {"search_linkedin_ads", "get_playbook"} <= tools, tools
-        assert len((await c.list_prompts()).prompts) == 3
+        assert len((await c.list_prompts()).prompts) == len(mcp_server.PLAYBOOKS) == 9
 
-        r = await c.call_tool("get_playbook", {"job": "competitor watch"})
-        assert r.content[0].text.startswith("PLAYBOOK: competitor_watch")
+        for job, expected in [("competitor watch", "competitor_watch"), ("Swipe File", "creative_refs"), ("go-no-go", "validate")]:
+            r = await c.call_tool("get_playbook", {"job": job})
+            assert r.content[0].text.startswith(f"PLAYBOOK: {expected}"), job
+
+        # Playbooks cite only real tools and params; descriptions state facts, not orders.
+        listed = (await c.list_tools()).tools
+        schemas = {t.name: t.inputSchema.get("properties", {}) for t in listed}
+        for job, text in mcp_server.PLAYBOOKS.items():
+            for name, args in re.findall(r"\b([a-z_]+)\(([^)]*)\)", text):
+                assert name in schemas, (job, name)
+                assert set(re.findall(r"(\w+)=", args)) <= set(schemas[name]), (job, name, args)
+        for t in listed:
+            assert not re.search(r"\bMUST\b|\bREQUIRED\b|BEFORE starting|follow it", t.description), t.name
+        assert "get_playbook first" not in mcp_server.INSTRUCTIONS and "follow it" not in mcp_server.INSTRUCTIONS
 
         # A 502 is retried once; a failed later page keeps page one and its resume token.
         r = json.loads((await c.call_tool("search_linkedin_ads", {"company": "Acme", "limit": 5})).content[0].text)
@@ -77,6 +93,20 @@ async def main():
         # Keyword searches and continuation pages are not tracked.
         r = json.loads((await c.call_tool("search_linkedin_ads", {"keyword": "devops", "limit": 1})).content[0].text)
         assert r["changes"] is None
+
+        # A page trimmed to the limit drops the token that pointed past the trimmed ads.
+        r = json.loads((await c.call_tool("search_linkedin_ads", {"company": "Big", "limit": 2})).content[0].text)
+        assert len(r["ads"]) == 2 and r["pagination_token"] is None and not r["is_last_page"], r
+        assert "higher limit" in r["message"], r["message"]
+
+        # A lone or too-old start_date is filled and clamped to the library's past year.
+        today = datetime.now(timezone.utc).date()
+        r = json.loads((await c.call_tool("search_linkedin_ads", {"keyword": "devops", "start_date": "2020-01-01", "limit": 1})).content[0].text)
+        sent = calls[-1][1]
+        assert sent["startDate"] == (today - timedelta(days=365)).isoformat() and sent["endDate"] == (today - timedelta(days=1)).isoformat(), sent
+        assert "Date range used" in r["message"], r["message"]
+        r = json.loads((await c.call_tool("search_linkedin_ads", {"keyword": "devops", "end_date": "2020-01-01"})).content[0].text)
+        assert not r["success"] and "only covers" in r["message"], r
 
         # A first-page error is a failed lookup, not "no ads".
         r = json.loads((await c.call_tool("search_linkedin_ads", {"company": "Broken"})).content[0].text)
