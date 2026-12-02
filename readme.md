@@ -8,9 +8,17 @@
 > [!WARNING]
 > This repo is the open-source, self-hosted LinkedIn server, for personal use and tinkering. It covers one platform, you pay ScrapeCreators for every call (about $1.88 per 1,000 after 100 free credits), and it doesn't get every feature hosted Proxy has. For client work or a team, [use hosted Proxy](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp).
 
-This is a Model Context Protocol (MCP) server for the LinkedIn Ad Library.
+**LinkedIn Ads Library MCP** is an open-source [Model Context Protocol](https://modelcontextprotocol.io) server that connects Claude, Cursor and other AI assistants to the **LinkedIn Ad Library**: the sponsored content, video, document and carousel ads any company runs on LinkedIn. Search by company, keyword or company ID, and get the B2B data other ad libraries don't publish: audience targeting and impressions by country. Built for B2B competitor research, ABM prospecting and LinkedIn ad inspiration inside your AI chat.
 
-With this you can search LinkedIn's public ad library for any company or brand, see what they're currently running and analyze their advertising. You can analyze ad images/text, analyze video ads with comprehensive insights, compare companies' strategies, track what competitors launched since last week, and get insights into what's working in their campaigns.
+### What you can do
+
+- **See any company's LinkedIn ads:** headline, copy, CTA, destination URL and media, filtered by country and date range.
+- **See the targeting:** `get_linkedin_ad_details` returns language, location and audience targeting plus impressions per country.
+- **Search ads by keyword:** find which companies run LinkedIn ads about a topic, across all advertisers.
+- **Break down video ads:** hook, storytelling, on-screen text, voiceover, sound-off readability and B2B offer, via Gemini.
+- **Analyze image, carousel and document ads:** your AI sees the creative itself, with a checklist including B2B signals.
+- **Track competitors:** search a company again a day or more later and see which ads are new and how many stopped.
+- **Run a research playbook:** ad scripts, competitor teardowns, market go/no-go, prospect lists, ad audits, swipe files, landing pages and creative briefs.
 
 **New in v1.2:** nine built-in research playbooks (six new: scripts, market go/no-go, ad audits, swipe files, landing pages, creative briefs), date filters that fill themselves in, and no skipped ads when a search hits its limit. See the [changelog](CHANGELOG.md).
 
@@ -329,6 +337,9 @@ Search by keyword with `search_linkedin_ads`, filtered by country and date. The 
 
 **Can I compare a company's LinkedIn ads with its Meta and Google ads?**
 Run the other self-hosted servers side by side, or use [hosted Proxy](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp): one connection covers all four, plus organic TikTok and Instagram videos and competitor discovery.
+
+**Does the LinkedIn Ad Library show ad spend?**
+No. It shows the creative, targeting and impression ranges by country, but not spend, clicks or conversions.
 
 **Should I self-host or use the hosted version?**
 Use the [hosted version](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp) if you just want fast, reliable access to LinkedIn Ad Library data with zero maintenance — this fits most users. Self-host only if you want to modify or extend the server code yourself.
