@@ -3,7 +3,7 @@
 # LinkedIn Ads Library MCP Server
 
 > [!TIP]
-> **[Proxy](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp) (useproxy.dev) is the free hosted version of this server.** One connection gives ChatGPT, Claude, Cursor and any MCP client live ads from the Meta, Google, LinkedIn and TikTok (EU) ad libraries, with no API keys and 20 free credits a day. **[Use it in 2 minutes →](https://useproxy.dev/me/selfhost-linkedin?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp)**
+> **[Proxy](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp) (useproxy.dev) is the free hosted version of this server.** One connection gives ChatGPT, Claude, Cursor and any MCP client live ads from the Meta, Google, LinkedIn and TikTok (EU) ad libraries plus trending organic TikTok and Instagram videos, with no API keys and 20 free credits a day. **[Use it in 2 minutes →](https://useproxy.dev/me/selfhost-linkedin?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp)**
 
 > [!WARNING]
 > This repo is the open-source, self-hosted LinkedIn server, for personal use and tinkering. It covers one platform, you pay ScrapeCreators for every call (about $1.88 per 1,000 after 100 free credits), and it doesn't get every feature hosted Proxy has. For client work or a team, [use hosted Proxy](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp).
@@ -41,9 +41,11 @@ Prefer to run it yourself? The full self-host setup is documented below.
 | Cost | Free for 20 credits a day; paid plans for more | ScrapeCreators credits (about $1.88 per 1,000 calls) plus Gemini usage for video |
 | API keys | None, sign in with OAuth | ScrapeCreators, plus Gemini for video |
 | What changed since last fetch | ✅ | ✅ |
-| Research playbooks (scripts, teardowns, audits, prospect lists, weekly watch, briefs) | ✅ | ✅ |
+| Research playbooks (scripts, teardowns, audits, prospect lists, weekly watch, briefs) | ✅ 12 | ✅ 9 |
 | Competitor discovery and competitive brief | ✅ | ❌ |
 | Inline ad carousel | ✅ | ❌ |
+| Organic TikTok and Instagram video search (trends, hooks, creator baselines) | ✅ | ❌ |
+| Creative downloads and shareable ad pages | ✅ | ❌ |
 | ChatGPT and claude.ai | ✅ (ChatGPT app and Claude connector) | ❌ (they need a public OAuth server) |
 | Claude Desktop, Claude Code, Cursor | ✅ | ✅ |
 | Setup and updates | None, managed for you | Python or Docker; `git pull` for updates |
@@ -321,6 +323,12 @@ The hosted version works with ChatGPT, Claude (desktop, web and mobile), Cursor,
 
 **Is there a free version?**
 Yes — the [hosted version from Proxy](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp) offers a free tier so you can start analyzing ads without any setup.
+
+**How do I find which companies run LinkedIn ads on a topic?**
+Search by keyword with `search_linkedin_ads`, filtered by country and date. The `who_is_advertising` playbook turns the results into a prospect list.
+
+**Can I compare a company's LinkedIn ads with its Meta and Google ads?**
+Run the other self-hosted servers side by side, or use [hosted Proxy](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp): one connection covers all four, plus organic TikTok and Instagram videos and competitor discovery.
 
 **Should I self-host or use the hosted version?**
 Use the [hosted version](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp) if you just want fast, reliable access to LinkedIn Ad Library data with zero maintenance — this fits most users. Self-host only if you want to modify or extend the server code yourself.
