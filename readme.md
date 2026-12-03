@@ -1,16 +1,27 @@
-[![Proxy — LinkedIn Ads Library Hosted MCP](assets/banner.png)](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp)
+[![Proxy: LinkedIn Ads Library Hosted MCP](assets/banner.png)](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp)
 
 # LinkedIn Ads Library MCP Server
 
 > [!TIP]
-> **[Proxy](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp) (useproxy.dev) is the free hosted version of this server.** One connection gives ChatGPT, Claude, Cursor and any MCP client live ads from the Meta, Google, LinkedIn and TikTok (EU) ad libraries, with no API keys and 20 free credits a day. **[Use it in 2 minutes →](https://useproxy.dev/me/selfhost-linkedin?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp)**
+> **[Proxy](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp) (useproxy.dev) is the free hosted version of this server.** One connection gives ChatGPT, Claude, Cursor and any MCP client live ads from the Meta, Google, LinkedIn and TikTok (EU) ad libraries plus trending organic TikTok and Instagram videos, with no API keys and 20 free credits a day. **[Use it in 2 minutes →](https://useproxy.dev/me/selfhost-linkedin?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp)**
 
 > [!WARNING]
 > This repo is the open-source, self-hosted LinkedIn server, for personal use and tinkering. It covers one platform, you pay ScrapeCreators for every call (about $1.88 per 1,000 after 100 free credits), and it doesn't get every feature hosted Proxy has. For client work or a team, [use hosted Proxy](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp).
 
-This is a Model Context Protocol (MCP) server for the LinkedIn Ad Library.
+**LinkedIn Ads Library MCP** is an open-source [Model Context Protocol](https://modelcontextprotocol.io) server that connects Claude, Cursor and other AI assistants to the **LinkedIn Ad Library**: the sponsored content, video, document and carousel ads any company runs on LinkedIn. Search by company, keyword or company ID, and get the B2B data other ad libraries don't publish: audience targeting and impressions by country. Built for B2B competitor research, ABM prospecting and LinkedIn ad inspiration inside your AI chat.
 
-With this you can search LinkedIn's public ad library for any company or brand, see what they're currently running and analyze their advertising. You can analyze ad images/text, analyze video ads with comprehensive insights, compare companies' strategies, track what competitors launched since last week, and get insights into what's working in their campaigns.
+### What you can do
+
+- **See any company's LinkedIn ads:** headline, copy, CTA, destination URL and media, filtered by country and date range.
+- **See the targeting:** `get_linkedin_ad_details` returns language, location and audience targeting plus impressions per country.
+- **Search ads by keyword:** find which companies run LinkedIn ads about a topic, across all advertisers.
+- **Break down video ads:** hook, storytelling, on-screen text, voiceover, sound-off readability and B2B offer, via Gemini.
+- **Analyze image, carousel and document ads:** your AI sees the creative itself, with a checklist including B2B signals.
+- **Track competitors:** search a company again a day or more later and see which ads are new and how many stopped.
+- **Run a research playbook:** ad scripts, competitor teardowns, market go/no-go, prospect lists, ad audits, swipe files, landing pages and creative briefs.
+
+> [!NOTE]
+> **Researching more than LinkedIn?** The same self-hosted setup covers the other libraries: [Facebook Ads Library MCP](https://github.com/proxy-intell/facebook-ads-library-mcp) · [Google Ads Library MCP](https://github.com/proxy-intell/google-ads-library-mcp) · [TikTok Ads Library MCP](https://github.com/proxy-intell/tiktok-ads-library-mcp). Run them side by side, or get all four plus organic TikTok and Instagram video in one connection with [hosted Proxy](https://useproxy.dev/welcome?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp).
 
 **New in v1.2:** nine built-in research playbooks (six new: scripts, market go/no-go, ad audits, swipe files, landing pages, creative briefs), date filters that fill themselves in, and no skipped ads when a search hits its limit. See the [changelog](CHANGELOG.md).
 
@@ -22,12 +33,12 @@ Here's an example of what you can do when it's connected to Claude.
 
 ## Hosted Version (Recommended)
 
-**The easiest way to use the LinkedIn Ads Library MCP is the hosted version from [Proxy (useproxy.dev)](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp).** No API keys, no Gemini key, no Python, no server to run — just connect and start querying.
+**The easiest way to use the LinkedIn Ads Library MCP is the hosted version from [Proxy (useproxy.dev)](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp).** No API keys, no Gemini key, no Python, no server to run. Just connect and start querying.
 
-- ⚡ **Zero setup** — nothing to install, configure, or maintain
-- 🔑 **No API keys** — skip the ScrapeCreators and Gemini keys entirely
-- 🔌 **Works everywhere** — ChatGPT, Claude, Cursor, Manus, and anywhere else that supports MCP
-- 🚀 **Always up to date** — new tools and fixes ship automatically
+- ⚡ **Zero setup:** nothing to install, configure, or maintain
+- 🔑 **No API keys:** skip the ScrapeCreators and Gemini keys entirely
+- 🔌 **Works everywhere:** ChatGPT, Claude, Cursor, Manus, and anywhere else that supports MCP
+- 🚀 **Always up to date:** new tools and fixes ship automatically
 
 👉 **[Get started for free at useproxy.dev →](https://useproxy.dev/me/selfhost-linkedin?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp)**
 
@@ -41,9 +52,11 @@ Prefer to run it yourself? The full self-host setup is documented below.
 | Cost | Free for 20 credits a day; paid plans for more | ScrapeCreators credits (about $1.88 per 1,000 calls) plus Gemini usage for video |
 | API keys | None, sign in with OAuth | ScrapeCreators, plus Gemini for video |
 | What changed since last fetch | ✅ | ✅ |
-| Research playbooks (scripts, teardowns, audits, prospect lists, weekly watch, briefs) | ✅ | ✅ |
+| Research playbooks (scripts, teardowns, audits, prospect lists, weekly watch, briefs) | ✅ 12 | ✅ 9 |
 | Competitor discovery and competitive brief | ✅ | ❌ |
 | Inline ad carousel | ✅ | ❌ |
+| Organic TikTok and Instagram video search (trends, hooks, creator baselines) | ✅ | ❌ |
+| Creative downloads and shareable ad pages | ✅ | ❌ |
 | ChatGPT and claude.ai | ✅ (ChatGPT app and Claude connector) | ❌ (they need a public OAuth server) |
 | Claude Desktop, Claude Code, Cursor | ✅ | ✅ |
 | Setup and updates | None, managed for you | Python or Docker; `git pull` for updates |
@@ -64,7 +77,7 @@ Who is 'Datadog' targeting on LinkedIn? Break down the audience, seniority and l
 ```
 
 ```plaintext
-Find LinkedIn ads mentioning 'AI agents' and tell me which offers they're pushing — demos, webinars or reports.
+Find LinkedIn ads mentioning 'AI agents' and tell me which offers they're pushing: demos, webinars or reports.
 ```
 
 ```plaintext
@@ -236,9 +249,9 @@ Every so often (the 25th call, then every 100th) a tool result includes a one-li
 
 This server connects to LinkedIn's public Ad Library:
 
-- **Three ways to search.** `company` matches an advertiser name, `keyword` matches ad copy across advertisers, and `company_id` pins one exact organisation. Prefer `company_id` when you have it — name matching can pull in similarly named companies.
-- **Targeting is the differentiator.** LinkedIn publishes the audience an advertiser selected — language, location, and audience criteria like job seniority, function or company size. No other ad library exposes this, and it's the most useful field for B2B competitive work.
-- **Ads run from people as well as pages.** `posterTitle` and `promotedBy` tell you whether an ad is served from a company page or boosted from an employee's personal profile — a common founder-led B2B pattern.
+- **Three ways to search.** `company` matches an advertiser name, `keyword` matches ad copy across advertisers, and `company_id` pins one exact organisation. Prefer `company_id` when you have it, since name matching can pull in similarly named companies.
+- **Targeting is the differentiator.** LinkedIn publishes the audience an advertiser selected: language, location, and audience criteria like job seniority, function or company size. No other ad library exposes this, and it's the most useful field for B2B competitive work.
+- **Ads run from people as well as pages.** `posterTitle` and `promotedBy` tell you whether an ad is served from a company page or boosted from an employee's personal profile, a common founder-led B2B pattern.
 - **Creative lives in three fields.** `image`, `video` and `carouselImages` are populated depending on ad type, and carousel entries come back as either bare URLs or objects. The server normalises all of this into `image_urls` / `video_url`.
 - **Detail lookups need a URL.** The upstream detail endpoint takes a `linkedin.com/ad-library/detail/...` URL rather than an ID, so `get_linkedin_ad_details` accepts either and builds the URL for you.
 
@@ -255,7 +268,7 @@ This MCP server provides tools for interacting with LinkedIn Ad Library objects:
 | Tool Name                  | Description                                                                                       |
 | -------------------------- | ------------------------------------------------------------------------------------------------- |
 | `search_linkedin_ads`      | Searches the LinkedIn Ad Library by company, keyword or company ID; company searches report what changed since the last fetch |
-| `get_linkedin_ad_details`  | Gets full detail for a specific ad — targeting, per-country impressions, creative and destination   |
+| `get_linkedin_ad_details`  | Gets full detail for a specific ad: targeting, per-country impressions, creative and destination   |
 | `analyze_ad_image`         | Returns the ad image to the model for visual analysis                                               |
 | `analyze_ad_video`         | Analyzes an ad video with Gemini (set `GEMINI_MODEL` to change the model)                           |
 | `get_playbook`             | Step-by-step method for one of nine research jobs (also served as prompts)                          |
@@ -284,7 +297,7 @@ This MCP server provides tools for interacting with LinkedIn Ad Library objects:
 **Video Analysis Not Working:**
 - Confirm you have a valid Google Gemini API key in your `.env` file
 - If Gemini says the model is not found, set `GEMINI_MODEL` in `.env` to a current model from [Google's model list](https://ai.google.dev/gemini-api/docs/models)
-- Pass `ad_id` alongside `media_url` so analysis caches per ad — LinkedIn CDN URLs carry expiry parameters that rotate
+- Pass `ad_id` alongside `media_url` so analysis caches per ad, since LinkedIn CDN URLs carry expiry parameters that rotate
 
 **MCP Server Connection Issues:**
 - Verify the path in your MCP configuration points to the correct location
@@ -308,28 +321,58 @@ for t in test_*.py; do python3 "$t"; done
 ## FAQ
 
 **What is the easiest way to use the LinkedIn Ads Library MCP?**
-The easiest way is the hosted version from [Proxy (useproxy.dev)](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp). It requires no API keys, no installation, and no server — you connect it to ChatGPT, Claude, Cursor, or any MCP client and start querying immediately. You can [start for free](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp).
+The easiest way is the hosted version from [Proxy (useproxy.dev)](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp). It requires no API keys, no installation, and no server: you connect it to ChatGPT, Claude, Cursor, or any MCP client and start querying immediately. You can [start for free](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp).
 
 **Do I need an API key to use this MCP?**
 Only if you self-host. The [hosted version at useproxy.dev](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp) handles all data access for you, so no ScrapeCreators or Gemini keys are needed. Self-hosting requires a `SCRAPECREATORS_API_KEY` (and a Gemini key for video analysis).
 
 **What can I get from LinkedIn that I can't get from the other ad libraries?**
-Targeting. LinkedIn publishes the audience each advertiser selected — language, location, and criteria like job seniority, function and company size — which makes it the most useful ad library for B2B competitive research.
+Targeting. LinkedIn publishes the audience each advertiser selected (language, location, and criteria like job seniority, function and company size), which makes it the most useful ad library for B2B competitive research.
 
 **Which MCP clients does it work with?**
 The hosted version works with ChatGPT, Claude (desktop, web and mobile), Cursor, Manus and any other MCP client. The self-hosted version works with local MCP clients such as Claude Desktop, Claude Code and Cursor, or as a remote server with a bearer token (see [Deploy to the cloud](#deploy-to-the-cloud)).
 
 **Is there a free version?**
-Yes — the [hosted version from Proxy](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp) offers a free tier so you can start analyzing ads without any setup.
+Yes. The [hosted version from Proxy](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp) offers a free tier so you can start analyzing ads without any setup.
+
+**How do I find which companies run LinkedIn ads on a topic?**
+Search by keyword with `search_linkedin_ads`, filtered by country and date. The `who_is_advertising` playbook turns the results into a prospect list.
+
+**Can I compare a company's LinkedIn ads with its Meta and Google ads?**
+Run the other self-hosted servers side by side, or use [hosted Proxy](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp): one connection covers all four, plus organic TikTok and Instagram videos and competitor discovery.
+
+**Does the LinkedIn Ad Library show ad spend?**
+No. It shows the creative, targeting and impression ranges by country, but not spend, clicks or conversions.
 
 **Should I self-host or use the hosted version?**
-Use the [hosted version](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp) if you just want fast, reliable access to LinkedIn Ad Library data with zero maintenance — this fits most users. Self-host only if you want to modify or extend the server code yourself.
+Use the [hosted version](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp) if you just want fast, reliable access to LinkedIn Ad Library data with zero maintenance, which fits most users. Self-host only if you want to modify or extend the server code yourself.
 
 ---
 
 ## Feedback
 
 Your feedback will be massively appreciated. Please [tell us](mailto:support@useproxy.dev) which features on that list you like to see next or request entirely new ones.
+
+---
+
+## Agent skills
+
+The same research methods ship as agent skills (`SKILL.md`) for hosted Proxy:
+
+- [Competitor ad teardown](https://useproxy.dev/playbooks/competitor-ad-teardown?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp): angles, hooks, offers, formats and gaps
+- [Ad script writing](https://useproxy.dev/playbooks/ad-script-writing?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp): original scripts on structures that have run for months
+- [Winning product research](https://useproxy.dev/playbooks/winning-product-research?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp): products other stores are scaling with ads
+- [Product validation](https://useproxy.dev/playbooks/product-validation?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp): go or no-go on a product, niche or market
+- [Digital offer research](https://useproxy.dev/playbooks/digital-offer-research?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp): courses and info offers that keep paying for ads
+- [Who is advertising](https://useproxy.dev/playbooks/who-is-advertising?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp): which businesses on a list run ads, with an opener
+- [Brand ad audit](https://useproxy.dev/playbooks/brand-ad-audit?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp): one brand against category leaders, for a pitch
+- [Ad swipe file](https://useproxy.dev/playbooks/ad-swipe-file?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp): references grouped by visual pattern
+- [Landing page teardown](https://useproxy.dev/playbooks/landing-page-teardown?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp): the pages long-running ads send traffic to
+- [Holiday ad campaigns](https://useproxy.dev/playbooks/holiday-ad-campaigns?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp): what brands ran for a season, week by week
+- [Competitor ad watch](https://useproxy.dev/playbooks/competitor-ad-watch?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp): what competitors launched, dropped and kept
+- [Creative brief contact sheet](https://useproxy.dev/playbooks/creative-brief-contact-sheet?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp): a brief with its reference ads on one grid
+
+Install them with the [Claude plugin](https://github.com/proxy-intell/claude-plugin), the [Cursor plugin](https://github.com/proxy-intell/cursor-plugin) or the [agent plugins](https://github.com/proxy-intell/proxy-agent-plugins) (Hermes, OpenClaw), or fetch them from the [skills index](https://useproxy.dev/.well-known/agent-skills/index.json).
 
 ---
 
