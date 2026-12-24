@@ -1,14 +1,13 @@
 {
   "name": "@proxy-intell/linkedin-ads-library-mcp",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "The most visual MCP server for the LinkedIn Ad Library. Search any advertiser and your AI shows you actual ad creatives in-context.",
   "main": "index.js",
   "bin": {
     "linkedin-ads-library-mcp": "./index.js"
   },
   "scripts": {
-    "start": "node index.js",
-    "postinstall": "node install-deps.js"
+    "start": "node index.js"
   },
   "keywords": [
     "mcp",
@@ -35,7 +34,6 @@
   },
   "files": [
     "index.js",
-    "install-deps.js",
     "mcp_server.py",
     "requirements.txt",
     "src/",
