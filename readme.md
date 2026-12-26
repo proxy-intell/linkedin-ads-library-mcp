@@ -402,3 +402,5 @@ This project is licensed under the MIT License.
 ---
 
 Made with ❤️ by the team at [Proxy](https://useproxy.dev/?utm_source=github&utm_medium=readme&utm_campaign=linkedin-ads-library-mcp).
+
+[![LinkedIn Ads Library MCP on mcprush](https://mcprush.com/badge/linkedin-ads-library-mcp/score.svg?theme=light)](https://mcprush.com/to/linkedin-ads-library-mcp?ref=badge)
